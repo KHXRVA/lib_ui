@@ -19,6 +19,14 @@ namespace Ui::Menu {
 
 class Menu;
 
+[[nodiscard]] QRect ItemBackgroundRect(const style::Menu &st, QSize size);
+void PaintItemBackground(
+	QPainter &p,
+	const style::Menu &st,
+	QSize size,
+	bool selected);
+[[nodiscard]] QImage ItemRippleMask(const style::Menu &st, QSize size);
+
 class ItemBase : public RippleButton {
 public:
 	ItemBase(not_null<Menu*> parent, const style::Menu &st);

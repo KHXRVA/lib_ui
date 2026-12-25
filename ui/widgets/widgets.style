@@ -85,6 +85,8 @@ FlatButton {
 	overFont: font;
 
 	ripple: RippleAnimation;
+
+	radius: pixels;
 }
 
 RoundButton {
@@ -263,6 +265,9 @@ Menu {
 
 	widthMin: pixels;
 	widthMax: pixels;
+
+	itemRadius: pixels;
+	itemBgMargin: pixels;
 
 	ripple: RippleAnimation;
 }
@@ -558,6 +563,9 @@ SettingsButton {
 	toggleOver: Toggle;
 	toggleSkip: pixels;
 
+	radius: pixels;
+	bgMargin: pixels;
+
 	ripple: RippleAnimation;
 }
 
@@ -629,6 +637,9 @@ SideBarButton {
 	badgeBgMutedActive: color;
 	badgeFg: color;
 	ripple: RippleAnimation;
+
+	radius: pixels;
+	bgMargin: pixels;
 }
 
 Toast {
@@ -715,7 +726,7 @@ defaultRippleAnimationBgOver: RippleAnimation(defaultRippleAnimation) {
 	color: windowBgOver;
 }
 
-buttonRadius: 4px;
+buttonRadius: 16px;
 
 defaultActiveButton: RoundButton {
 	textFg: activeButtonFg;
@@ -921,6 +932,11 @@ defaultBoxShadow: BoxShadow {
 	offset: point(0px, 1px);
 	opacity: 0.25;
 }
+popupMenuShadow: BoxShadow {
+	blurRadius: 8px;
+	offset: point(0px, 3px);
+	opacity: 0.3;
+}
 roundShadowRadius8px: Shadow {
 	left: icon {{ "round_shadow_box_left", windowShadowFg }};
 	topLeft: icon {{ "round_shadow_box_top_left", windowShadowFg }};
@@ -956,9 +972,12 @@ defaultMenuToggleOver: Toggle(defaultToggle) {
 	untoggledFg: menuIconFgOver;
 }
 defaultMenuSeparator: MenuSeparator {
-	padding: margins(0px, 5px, 0px, 5px);
+	padding: margins(0px, 4px, 0px, 4px);
 	width: 1px;
 	fg: menuSeparatorFg;
+}
+menuItemTextStyle: TextStyle(defaultTextStyle) {
+	font: font(13px semibold);
 }
 defaultMenu: Menu {
 	skip: 0px;
@@ -972,9 +991,9 @@ defaultMenu: Menu {
 	itemFgShortcutOver: windowSubTextFgOver;
 	itemFgShortcutDisabled: menuFgDisabled;
 	itemIconPosition: point(0px, 0px);
-	itemPadding: margins(17px, 8px, 17px, 7px);
+	itemPadding: margins(17px, 10px, 17px, 9px);
 	itemRightSkip: 6px;
-	itemStyle: defaultTextStyle;
+	itemStyle: menuItemTextStyle;
 	itemToggle: defaultMenuToggle;
 	itemToggleOver: defaultMenuToggleOver;
 	itemToggleShift: 0px;
@@ -983,22 +1002,25 @@ defaultMenu: Menu {
 
 	arrow: defaultMenuArrow;
 
+	itemRadius: 12px;
+	itemBgMargin: 4px;
+
 	widthMin: 156px;
 	widthMax: 300px;
 
 	ripple: defaultRippleAnimation;
 }
 defaultPopupMenu: PopupMenu {
-	shadow: defaultBoxShadow;
+	shadow: popupMenuShadow;
 	shadowFallback: windowShadowFgFallback;
 	animation: defaultPanelAnimation;
 
-	scrollPadding: margins(0px, 8px, 0px, 8px);
+	scrollPadding: margins(0px, 6px, 0px, 6px);
 	maxHeight: 0px;
 
 	menu: defaultMenu;
 
-	radius: 6px;
+	radius: 16px;
 	duration: 150;
 	showDuration: 200;
 }
@@ -1529,6 +1551,9 @@ defaultSettingsButton: SettingsButton {
 	toggleOver: defaultSettingsToggleOver;
 	toggleSkip: 22px;
 
+	radius: 16px;
+	bgMargin: 8px;
+
 	ripple: defaultRippleAnimation;
 }
 
@@ -1545,6 +1570,9 @@ defaultSideBarButton: SideBarButton {
 	ripple: RippleAnimation(defaultRippleAnimation) {
 		color: sideBarBgRipple;
 	}
+
+	radius: 16px;
+	bgMargin: 8px;
 }
 
 defaultToastPalette: TextPalette(defaultTextPalette) {
@@ -1699,8 +1727,8 @@ menuIconAttentionColor: attentionButtonFg;
 menuIconSubmenuArrow: defaultMenuArrow;
 
 menuWithIcons: Menu(defaultMenu) {
-	itemIconPosition: point(15px, 5px);
-	itemPadding: margins(54px, 8px, 17px, 8px);
+	itemIconPosition: point(15px, 7px);
+	itemPadding: margins(54px, 10px, 17px, 9px);
 
 	arrow: menuIconSubmenuArrow;
 }
@@ -1713,7 +1741,7 @@ menuAttention: Menu(defaultMenu) {
 	itemFgOver: attentionButtonFgOver;
 }
 popupMenuWithIcons: PopupMenu(defaultPopupMenu) {
-	scrollPadding: margins(0px, 5px, 0px, 5px);
+	scrollPadding: margins(0px, 6px, 0px, 6px);
 	menu: menuWithIcons;
 }
 dropdownMenuWithIcons: DropdownMenu(defaultDropdownMenu) {

@@ -9,10 +9,61 @@
 #include "ui/screen_reader_mode.h"
 #include "ui/widgets/menu/menu.h"
 #include "ui/widgets/popup_menu.h"
+#include "ui/effects/ripple_animation.h"
+#include "ui/painter.h"
+#include "styles/style_widgets.h"
 
 #include <QtGui/QtEvents>
 
 namespace Ui::Menu {
+
+QRect ItemBackgroundRect(const style::Menu &st, QSize size) {
+	return QRect(QPoint(), size).marginsRemoved(
+		{ st.itemBgMargin, 0, st.itemBgMargin, 0 });
+}
+
+void PaintItemBackground(
+		QPainter &p,
+		const style::Menu &st,
+		QSize size,
+		bool selected) {
+	const auto full = QRect(QPoint(), size);
+	if (!st.itemRadius) {
+		if (selected && st.itemBgOver->c.alpha() < 255) {
+			p.fillRect(full, st.itemBg);
+		}
+		p.fillRect(full, selected ? st.itemBgOver : st.itemBg);
+		return;
+	}
+	p.fillRect(full, st.itemBg);
+	if (selected) {
+		const auto pen = p.pen();
+		const auto brush = p.brush();
+		{
+			auto hq = PainterHighQualityEnabler(p);
+			p.setPen(Qt::NoPen);
+			p.setBrush(st.itemBgOver);
+			p.drawRoundedRect(
+				ItemBackgroundRect(st, size),
+				st.itemRadius,
+				st.itemRadius);
+		}
+		p.setPen(pen);
+		p.setBrush(brush);
+	}
+}
+
+QImage ItemRippleMask(const style::Menu &st, QSize size) {
+	if (!st.itemRadius) {
+		return Ui::RippleAnimation::RectMask(size);
+	}
+	const auto inner = ItemBackgroundRect(st, size);
+	const auto radius = st.itemRadius;
+	return Ui::RippleAnimation::MaskByDrawer(size, false, [&](QPainter &p) {
+		auto hq = PainterHighQualityEnabler(p);
+		p.drawRoundedRect(inner, radius, radius);
+	});
+}
 
 ItemBase::ItemBase(
 	not_null<Menu*> parent,

@@ -177,12 +177,37 @@ int SideBarButton::resizeGetHeight(int newWidth) {
 	return result + std::max(add, 0);
 }
 
+QRect SideBarButton::bgRect() const {
+	return rect().marginsRemoved({ _st.bgMargin, 0, _st.bgMargin, 0 });
+}
+
+QImage SideBarButton::prepareRippleMask() const {
+	if (!_st.radius) {
+		return RippleButton::prepareRippleMask();
+	}
+	const auto inner = bgRect();
+	const auto radius = _st.radius;
+	return RippleAnimation::MaskByDrawer(size(), false, [&](QPainter &p) {
+		p.drawRoundedRect(inner, radius, radius);
+	});
+}
+
 void SideBarButton::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 	const auto clip = e->rect();
 
 	const auto &bg = _active ? _st.textBgActive : _st.textBg;
-	p.fillRect(clip, bg);
+	if (!_st.radius) {
+		p.fillRect(clip, bg);
+	} else {
+		p.fillRect(clip, _st.textBg);
+		if (_active) {
+			auto hq = PainterHighQualityEnabler(p);
+			p.setPen(Qt::NoPen);
+			p.setBrush(_st.textBgActive);
+			p.drawRoundedRect(bgRect(), _st.radius, _st.radius);
+		}
+	}
 
 	RippleButton::paintRipple(p, 0, 0);
 

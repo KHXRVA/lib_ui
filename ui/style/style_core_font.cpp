@@ -363,9 +363,9 @@ struct Metrics {
 			: QFont::Normal);
 		if (font.bold()) {
 			const auto style = QFontInfo(font).styleName();
-			if (!style.isEmpty() && !style.startsWith(
-					"Semibold",
-					Qt::CaseInsensitive)) {
+			if (!style.isEmpty()
+				&& !style.startsWith("Semibold", Qt::CaseInsensitive)
+				&& !style.startsWith("Medium", Qt::CaseInsensitive)) {
 				font.setBold(true);
 			}
 		}

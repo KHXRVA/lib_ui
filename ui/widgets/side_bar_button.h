@@ -51,6 +51,8 @@ public:
 
 private:
 	void paintEvent(QPaintEvent *e) override;
+	[[nodiscard]] QImage prepareRippleMask() const override;
+	[[nodiscard]] QRect bgRect() const;
 
 	[[nodiscard]] const style::icon &computeIcon() const;
 	[[nodiscard]] int iconLeft() const;

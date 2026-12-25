@@ -267,11 +267,28 @@ void FlatButton::onStateChanged(State was, StateChangeSource source) {
 	update();
 }
 
+QImage FlatButton::prepareRippleMask() const {
+	if (!_st.radius) {
+		return RippleButton::prepareRippleMask();
+	}
+	return RippleAnimation::RoundRectMask(
+		size(),
+		std::min(_st.radius, height() / 2));
+}
+
 void FlatButton::paintEvent(QPaintEvent *e) {
 	QPainter p(this);
 
 	const auto inner = QRect(0, height() - _st.height, width(), _st.height);
-	p.fillRect(inner, isOver() ? _st.overBgColor : _st.bgColor);
+	if (_st.radius) {
+		auto hq = PainterHighQualityEnabler(p);
+		const auto radius = std::min(_st.radius, inner.height() / 2);
+		p.setPen(Qt::NoPen);
+		p.setBrush(isOver() ? _st.overBgColor : _st.bgColor);
+		p.drawRoundedRect(inner, radius, radius);
+	} else {
+		p.fillRect(inner, isOver() ? _st.overBgColor : _st.bgColor);
+	}
 
 	paintRipple(p, 0, 0);
 
@@ -485,8 +502,11 @@ void RoundButton::paintEvent(QPaintEvent *e) {
 	}
 	const auto drawRect = [&](const RoundRect &rect) {
 		const auto fill = myrtlrect(rounded);
-		if (_fullRadius) {
-			const auto radius = rounded.height() / 2;
+		const auto wanted = _st.radius ? _st.radius : st::buttonRadius;
+		const auto clamped = std::min(wanted, rounded.height() / 2);
+		if (_fullRadius
+			|| (!_cornerRadii && !_brushOverride && clamped < wanted)) {
+			const auto radius = _fullRadius ? (rounded.height() / 2) : clamped;
 			PainterHighQualityEnabler hq(p);
 			p.setPen(_penOverride ? *_penOverride : Qt::NoPen);
 			p.setBrush(_brushOverride ? *_brushOverride : rect.color()->b);
@@ -506,8 +526,7 @@ void RoundButton::paintEvent(QPaintEvent *e) {
 			PainterHighQualityEnabler hq(p);
 			p.setPen(_penOverride ? *_penOverride : Qt::NoPen);
 			p.setBrush(*_brushOverride);
-			const auto radius = _st.radius ? _st.radius : st::buttonRadius;
-			p.drawRoundedRect(fill, radius, radius);
+			p.drawRoundedRect(fill, clamped, clamped);
 		} else {
 			rect.paint(p, fill);
 		}
@@ -606,7 +625,9 @@ QImage RoundButton::prepareRippleMask() const {
 	}
 	return RippleAnimation::RoundRectMask(
 		rounded.size(),
-		_st.radius ? _st.radius : st::buttonRadius);
+		std::min(
+			_st.radius ? _st.radius : st::buttonRadius,
+			rounded.height() / 2));
 }
 
 QPoint RoundButton::prepareRippleStartPosition() const {
@@ -1005,11 +1026,39 @@ void SettingsButton::paintEvent(QPaintEvent *e) {
 	}
 }
 
-void SettingsButton::paintBg(
-		QPainter &p,
-		const QRect &rect,
-		bool over) const {
-	p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
+void SettingsButton::paintBg(QPainter &p, const QRect &rect, bool over) const {
+	if (!_st.radius) {
+		p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
+		return;
+	}
+	p.fillRect(rect, _st.textBg);
+	if (over) {
+		const auto pen = p.pen();
+		const auto brush = p.brush();
+		{
+			auto hq = PainterHighQualityEnabler(p);
+			p.setPen(Qt::NoPen);
+			p.setBrush(_st.textBgOver);
+			p.drawRoundedRect(bgRect(), _st.radius, _st.radius);
+		}
+		p.setPen(pen);
+		p.setBrush(brush);
+	}
+}
+
+QRect SettingsButton::bgRect() const {
+	return rect().marginsRemoved({ _st.bgMargin, 0, _st.bgMargin, 0 });
+}
+
+QImage SettingsButton::prepareRippleMask() const {
+	if (!_st.radius) {
+		return RippleButton::prepareRippleMask();
+	}
+	const auto inner = bgRect();
+	const auto radius = _st.radius;
+	return RippleAnimation::MaskByDrawer(size(), false, [&](QPainter &p) {
+		p.drawRoundedRect(inner, radius, radius);
+	});
 }
 
 void SettingsButton::paintText(QPainter &p, bool over, int outerw) const {
