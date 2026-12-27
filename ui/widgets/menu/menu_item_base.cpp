@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/menu/menu_item_base.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/screen_reader_mode.h"
 #include "ui/widgets/menu/menu.h"
 #include "ui/widgets/popup_menu.h"
@@ -28,7 +29,7 @@ void PaintItemBackground(
 		QSize size,
 		bool selected) {
 	const auto full = QRect(QPoint(), size);
-	if (!st.itemRadius) {
+	if (!st.itemRadius || AyuUiSettings::isClassicDesign()) {
 		if (selected && st.itemBgOver->c.alpha() < 255) {
 			p.fillRect(full, st.itemBg);
 		}
@@ -54,7 +55,7 @@ void PaintItemBackground(
 }
 
 QImage ItemRippleMask(const style::Menu &st, QSize size) {
-	if (!st.itemRadius) {
+	if (!st.itemRadius || AyuUiSettings::isClassicDesign()) {
 		return Ui::RippleAnimation::RectMask(size);
 	}
 	const auto inner = ItemBackgroundRect(st, size);

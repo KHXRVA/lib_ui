@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/side_bar_button.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/effects/ripple_animation.h"
 #include "ui/painter.h"
 #include "styles/style_widgets.h"
@@ -182,7 +183,7 @@ QRect SideBarButton::bgRect() const {
 }
 
 QImage SideBarButton::prepareRippleMask() const {
-	if (!_st.radius) {
+	if (!_st.radius || AyuUiSettings::isClassicDesign()) {
 		return RippleButton::prepareRippleMask();
 	}
 	const auto inner = bgRect();
@@ -197,7 +198,7 @@ void SideBarButton::paintEvent(QPaintEvent *e) {
 	const auto clip = e->rect();
 
 	const auto &bg = _active ? _st.textBgActive : _st.textBg;
-	if (!_st.radius) {
+	if (!_st.radius || AyuUiSettings::isClassicDesign()) {
 		p.fillRect(clip, bg);
 	} else {
 		p.fillRect(clip, _st.textBg);

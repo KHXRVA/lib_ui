@@ -938,6 +938,18 @@ popupMenuShadow: BoxShadow {
 	opacity: 0.3;
 }
 roundShadowRadius8px: Shadow {
+	left: icon {{ "round_shadow_glass_left", windowShadowFg }};
+	topLeft: icon {{ "round_shadow_glass_top_left", windowShadowFg }};
+	top: icon {{ "round_shadow_glass_top", windowShadowFg }};
+	topRight: icon {{ "round_shadow_glass_top_left-flip_horizontal", windowShadowFg }};
+	right: icon {{ "round_shadow_glass_left-flip_horizontal", windowShadowFg }};
+	bottomRight: icon {{ "round_shadow_glass_bottom_left-flip_horizontal", windowShadowFg }};
+	bottom: icon {{ "round_shadow_glass_bottom", windowShadowFg }};
+	bottomLeft: icon {{ "round_shadow_glass_bottom_left", windowShadowFg }};
+	extend: margins(10px, 10px, 10px, 10px);
+	fallback: windowShadowFgFallback;
+}
+classicRoundShadow: Shadow {
 	left: icon {{ "round_shadow_box_left", windowShadowFg }};
 	topLeft: icon {{ "round_shadow_box_top_left", windowShadowFg }};
 	top: icon {{ "round_shadow_box_top", windowShadowFg }};

@@ -6,6 +6,7 @@
 //
 #include "ui/layers/layer_widget.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/cached_special_layer_shadow_corners.h"
 #include "ui/layers/box_layer_widget.h"
 #include "ui/widgets/shadow.h"
@@ -287,7 +288,16 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 
 	p.setOpacity(bgOpacity);
 	auto overSpecialOpacity = (layerOpacity * specialLayerOpacity);
-	auto bg = rect();
+	const auto classic = AyuUiSettings::isClassicDesign();
+	auto bg = classic
+		? myrtlrect(mainMenuRight, 0, width() - mainMenuRight, height())
+		: rect();
+
+	if (classic && _mainMenuCache.isNull() && mainMenuRight > 0) {
+		// All cache images are taken together with their shadows,
+		// so we paint shadow only when there is no cache.
+		Ui::Shadow::paint(p, myrtlrect(0, 0, mainMenuRight, height()), width(), st::boxRoundShadow, RectPart::Right);
+	}
 
 	if (_specialLayerCache.isNull() && !specialLayerBox.isEmpty()) {
 		// All cache images are taken together with their shadows,
@@ -603,7 +613,9 @@ void LayerStackWidget::setCacheImages() {
 		hideChildren();
 		bodyCache = Ui::GrabWidget(parentWidget());
 		showChildren();
-		mainMenuCache = GrabMainMenu(_mainMenu.data(), height());
+		mainMenuCache = AyuUiSettings::isClassicDesign()
+			? Ui::Shadow::grab(_mainMenu, st::boxRoundShadow, RectPart::Right)
+			: GrabMainMenu(_mainMenu.data(), height());
 	}
 	setAttribute(Qt::WA_OpaquePaintEvent, !bodyCache.isNull());
 	updateLayerBoxes();

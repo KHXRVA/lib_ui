@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/buttons.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/effects/ripple_animation.h"
 #include "ui/effects/cross_animation.h"
 #include "ui/effects/numbers_animation.h"
@@ -1027,7 +1028,7 @@ void SettingsButton::paintEvent(QPaintEvent *e) {
 }
 
 void SettingsButton::paintBg(QPainter &p, const QRect &rect, bool over) const {
-	if (!_st.radius) {
+	if (!_st.radius || AyuUiSettings::isClassicDesign()) {
 		p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
 		return;
 	}
@@ -1051,7 +1052,7 @@ QRect SettingsButton::bgRect() const {
 }
 
 QImage SettingsButton::prepareRippleMask() const {
-	if (!_st.radius) {
+	if (!_st.radius || AyuUiSettings::isClassicDesign()) {
 		return RippleButton::prepareRippleMask();
 	}
 	const auto inner = bgRect();
