@@ -23,6 +23,28 @@
 
 namespace Ui {
 
+namespace {
+
+[[nodiscard]] QPixmap GrabMainMenu(
+		not_null<LayerWidget*> menu,
+		int height) {
+	Ui::SendPendingMoveResizeEvents(menu);
+	const auto ratio = style::DevicePixelRatio();
+	const auto width = menu->x()
+		+ menu->width()
+		+ st::boxRoundShadow.extend.right();
+	auto result = QPixmap(QSize(width, height) * ratio);
+	result.setDevicePixelRatio(ratio);
+	result.fill(Qt::transparent);
+	{
+		auto p = QPainter(&result);
+		Ui::RenderWidget(p, menu, menu->pos());
+	}
+	return result;
+}
+
+} // namespace
+
 class LayerStackWidget::BackgroundWidget : public RpWidget {
 public:
 	using RpWidget::RpWidget;
@@ -265,13 +287,7 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 
 	p.setOpacity(bgOpacity);
 	auto overSpecialOpacity = (layerOpacity * specialLayerOpacity);
-	auto bg = myrtlrect(mainMenuRight, 0, width() - mainMenuRight, height());
-
-	if (_mainMenuCache.isNull() && mainMenuRight > 0) {
-		// All cache images are taken together with their shadows,
-		// so we paint shadow only when there is no cache.
-		Ui::Shadow::paint(p, myrtlrect(0, 0, mainMenuRight, height()), width(), st::boxRoundShadow, RectPart::Right);
-	}
+	auto bg = rect();
 
 	if (_specialLayerCache.isNull() && !specialLayerBox.isEmpty()) {
 		// All cache images are taken together with their shadows,
@@ -587,7 +603,7 @@ void LayerStackWidget::setCacheImages() {
 		hideChildren();
 		bodyCache = Ui::GrabWidget(parentWidget());
 		showChildren();
-		mainMenuCache = Ui::Shadow::grab(_mainMenu, st::boxRoundShadow, RectPart::Right);
+		mainMenuCache = GrabMainMenu(_mainMenu.data(), height());
 	}
 	setAttribute(Qt::WA_OpaquePaintEvent, !bodyCache.isNull());
 	updateLayerBoxes();
@@ -859,7 +875,6 @@ void LayerStackWidget::showMainMenu(
 	startAnimation([&] {
 		_mainMenu = std::move(layer);
 		initChildLayer(_mainMenu);
-		_mainMenu->moveToLeft(0, 0);
 	}, [&] {
 		clearLayers();
 		_specialLayer.destroy();
