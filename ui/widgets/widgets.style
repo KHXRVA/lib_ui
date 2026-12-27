@@ -976,9 +976,6 @@ defaultMenuSeparator: MenuSeparator {
 	width: 1px;
 	fg: menuSeparatorFg;
 }
-menuItemTextStyle: TextStyle(defaultTextStyle) {
-	font: font(13px semibold);
-}
 defaultMenu: Menu {
 	skip: 0px;
 
@@ -993,7 +990,7 @@ defaultMenu: Menu {
 	itemIconPosition: point(0px, 0px);
 	itemPadding: margins(17px, 10px, 17px, 9px);
 	itemRightSkip: 6px;
-	itemStyle: menuItemTextStyle;
+	itemStyle: defaultTextStyle;
 	itemToggle: defaultMenuToggle;
 	itemToggleOver: defaultMenuToggleOver;
 	itemToggleShift: 0px;
