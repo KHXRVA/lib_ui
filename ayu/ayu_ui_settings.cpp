@@ -17,6 +17,8 @@ int avatarCorners = kMaxAvatarCorners;
 bool classicDesign = false;
 bool glass = false;
 int glassOpacity = 100;
+PanelPainter panelPainter;
+std::function<void(QWidget*)> layerCapture;
 
 void setMonoFont(QString newFont) {
 	monoFont = std::move(newFont);
@@ -77,6 +79,29 @@ bool isGlass() {
 
 int getGlassOpacity() {
 	return glassOpacity;
+}
+
+void setPanelPainter(PanelPainter painter) {
+	panelPainter = std::move(painter);
+}
+
+bool paintPanel(
+		QPainter &p,
+		QWidget *widget,
+		QRect rect,
+		int radius,
+		QColor color) {
+	return panelPainter && panelPainter(p, widget, rect, radius, color);
+}
+
+void setLayerCapture(std::function<void(QWidget*)> capture) {
+	layerCapture = std::move(capture);
+}
+
+void captureLayer(QWidget *widget) {
+	if (layerCapture) {
+		layerCapture(widget);
+	}
 }
 
 }

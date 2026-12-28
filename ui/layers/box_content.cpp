@@ -6,6 +6,7 @@
 //
 #include "ui/layers/box_content.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/scroll_area.h"
 #include "ui/widgets/labels.h"
@@ -454,7 +455,9 @@ void BoxContent::paintEvent(QPaintEvent *e) {
 	if (testAttribute(Qt::WA_OpaquePaintEvent)) {
 		const auto &color = getDelegate()->style().bg;
 		for (const auto &rect : e->region()) {
-			p.fillRect(rect, color);
+			if (!AyuUiSettings::paintPanel(p, this, rect, 0, color->c)) {
+				p.fillRect(rect, color);
+			}
 		}
 	}
 }

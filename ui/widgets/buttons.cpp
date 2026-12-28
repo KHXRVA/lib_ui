@@ -1032,7 +1032,9 @@ void SettingsButton::paintBg(QPainter &p, const QRect &rect, bool over) const {
 		p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
 		return;
 	}
-	p.fillRect(rect, _st.textBg);
+	if (_st.textBg.get() != st::windowBg.get()) {
+		p.fillRect(rect, _st.textBg);
+	}
 	if (over) {
 		const auto pen = p.pen();
 		const auto brush = p.brush();

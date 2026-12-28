@@ -6,6 +6,7 @@
 //
 #include "ui/layers/box_layer_widget.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/effects/radial_animation.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
@@ -148,14 +149,20 @@ void BoxLayerWidget::paintEvent(QPaintEvent *e) {
 		& RectPart::FullBottom)
 		&& clip.intersects(
 			QRect(0, height() - st::boxRadius, width(), st::boxRadius));
-	if (paintTopRounded || paintBottomRounded) {
+	const auto glass = AyuUiSettings::paintPanel(
+		p,
+		this,
+		rect(),
+		st::boxRadius,
+		st().bg->c);
+	if (!glass && (paintTopRounded || paintBottomRounded)) {
 		_roundRect.paint(p, rect(), RectPart::None
 			| (paintTopRounded ? RectPart::FullTop : RectPart::None)
 			| (paintBottomRounded ? RectPart::FullBottom : RectPart::None));
 	}
 	const auto other = e->region().intersected(
 		QRect(0, st::boxRadius, width(), height() - 2 * st::boxRadius));
-	if (!other.isEmpty()) {
+	if (!glass && !other.isEmpty()) {
 		for (const auto &rect : other) {
 			p.fillRect(rect, st().bg);
 		}

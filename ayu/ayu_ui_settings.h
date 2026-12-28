@@ -6,6 +6,14 @@
 // Copyright @Radolyn, 2026
 #pragma once
 
+#include <QtCore/QRect>
+#include <QtGui/QColor>
+
+#include <functional>
+
+class QPainter;
+class QWidget;
+
 namespace AyuUiSettings {
 
 inline constexpr int kMaxAvatarCorners = 23;
@@ -30,5 +38,22 @@ bool isClassicDesign();
 void setGlass(bool enabled, int opacity);
 bool isGlass();
 int getGlassOpacity();
+
+using PanelPainter = std::function<bool(
+	QPainter &p,
+	QWidget *widget,
+	QRect rect,
+	int radius,
+	QColor color)>;
+void setPanelPainter(PanelPainter painter);
+bool paintPanel(
+	QPainter &p,
+	QWidget *widget,
+	QRect rect,
+	int radius,
+	QColor color);
+
+void setLayerCapture(std::function<void(QWidget*)> capture);
+void captureLayer(QWidget *widget);
 
 }

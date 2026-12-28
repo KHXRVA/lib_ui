@@ -741,6 +741,9 @@ void LayerStackWidget::startAnimation(
 		Action action,
 		anim::type animated,
 		crl::time duration) {
+	if (isHidden()) {
+		AyuUiSettings::captureLayer(this);
+	}
 	const auto alive = prepareAnimation(
 		std::forward<SetupNew>(setupNewWidgets),
 		std::forward<ClearOld>(clearOldWidgets),
