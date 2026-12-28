@@ -39,8 +39,17 @@ bool WheelScroll::Allowed(not_null<QWheelEvent*> e) {
 
 bool WheelScroll::scrollBy(float64 delta) {
 	const auto now = _position();
-	const auto animating = _animation.animating() && (now == _applied);
-	_limit = _maximum();
+	const auto limit = _maximum();
+	const auto shifted = (now != _applied) && (limit != _limit);
+	const auto animating = _animation.animating()
+		&& (now == _applied || shifted);
+	if (animating && shifted) {
+		const auto shift = now - _applied;
+		_exact += shift;
+		_target += shift;
+		_applied = now;
+	}
+	_limit = limit;
 	const auto from = animating ? _target : float64(now);
 	const auto target = std::clamp(from + delta, 0., float64(_limit));
 	if (!animating) {
