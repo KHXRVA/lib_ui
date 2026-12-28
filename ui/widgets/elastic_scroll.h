@@ -388,6 +388,7 @@ private:
 	Fn<bool()> _bottomContentRequest;
 	std::optional<QColor> _overscrollBg;
 	Ui::Animations::Simple _overscrollReturnAnimation;
+	WheelScroll _wheelScroll;
 	rpl::variable<Position> _position;
 	rpl::variable<Movement> _movement;
 

@@ -412,7 +412,11 @@ ScrollArea::ScrollArea(
 , _verticalBar(this, true, &_st)
 , _topShadow(this, &_st)
 , _bottomShadow(this, &_st)
-, _touchEnabled(handleTouch) {
+, _touchEnabled(handleTouch)
+, _wheelScroll(
+	[=] { return scrollTop(); },
+	[=] { return scrollTopMax(); },
+	[=](int top) { verticalScrollBar()->setValue(top); }) {
 	setLayoutDirection(style::LayoutDirection());
 	setFocusPolicy(Qt::NoFocus);
 
@@ -645,6 +649,16 @@ bool ScrollArea::viewportEvent(QEvent *e) {
 					&& _crossAxisWheelProcess(
 						{ int(base::SafeRound(delta.x())), 0 },
 						phase);
+			}
+		}
+		if (!_disabled
+			&& !_movingByScrollBar
+			&& WheelScroll::Allowed(ev)) {
+			const auto delta = ScrollDeltaF(ev);
+			if (std::abs(delta.y()) > std::abs(delta.x())
+				&& _wheelScroll.scrollBy(-delta.y())) {
+				ev->accept();
+				return true;
 			}
 		}
 	}

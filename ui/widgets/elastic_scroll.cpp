@@ -378,6 +378,12 @@ ElasticScroll::ElasticScroll(
 , _bar(std::make_unique<ElasticScrollBar>(this, _st, orientation))
 , _touchTimer([=] { _touchRightButton = true; })
 , _touchScrollTimer([=] { touchScrollTimer(); })
+, _wheelScroll(
+	[=] { return _state.visibleFrom; },
+	[=] {
+		return _state.visibleFrom + _state.fullSize - _state.visibleTill;
+	},
+	[=](int position) { tryScrollTo(position); })
 , _vertical(orientation == Qt::Vertical)
 , _position(Position{ 0, 0 })
 , _movement(Movement::None) {
@@ -922,7 +928,10 @@ bool ElasticScroll::handleWheelEvent(
 			if (!weak) {
 				return true;
 			}
-			tryScrollTo(_state.visibleFrom + delta);
+			if (!WheelScroll::Allowed(e)
+				|| !_wheelScroll.scrollBy(delta)) {
+				tryScrollTo(_state.visibleFrom + delta);
+			}
 			_movement = Movement::None;
 		} else if (!_overscrollReturnAnimation.animating()) {
 			overscrollReturn();

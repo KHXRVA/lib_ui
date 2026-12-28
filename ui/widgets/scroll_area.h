@@ -8,6 +8,7 @@
 
 #include "ui/rp_widget.h"
 #include "ui/ui_utility.h"
+#include "ayu/ayu_wheel_scroll.h"
 #include "ui/effects/animations.h"
 #include "base/object_ptr.h"
 #include "base/timer.h"
@@ -262,6 +263,7 @@ private:
 	crl::time _touchAccelerationTime = 0;
 	crl::time _touchTime = 0;
 	base::Timer _touchScrollTimer;
+	WheelScroll _wheelScroll;
 
 	Fn<bool(not_null<QWheelEvent*>)> _customWheelProcess;
 	Fn<bool(not_null<QTouchEvent*>)> _customTouchProcess;

@@ -38,6 +38,8 @@ PRIVATE
 
     ayu/ayu_ui_settings.cpp
     ayu/ayu_ui_settings.h
+    ayu/ayu_wheel_scroll.cpp
+    ayu/ayu_wheel_scroll.h
 
     ui/accessible/ui_accessible_factory.cpp
     ui/accessible/ui_accessible_factory.h

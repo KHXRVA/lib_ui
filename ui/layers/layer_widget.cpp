@@ -23,6 +23,23 @@
 #include <QtGui/QtEvents>
 
 namespace Ui {
+namespace {
+
+constexpr auto kAppearScale = 0.95;
+
+void ScaleAppearing(QPainter &p, QRect box, float64 opacity) {
+	if (AyuUiSettings::isClassicDesign() || opacity >= 1.) {
+		return;
+	}
+	const auto scale = kAppearScale + (1. - kAppearScale) * opacity;
+	const auto center = QRectF(box).center();
+	p.setRenderHint(QPainter::SmoothPixmapTransform);
+	p.translate(center);
+	p.scale(scale, scale);
+	p.translate(-center);
+}
+
+} // namespace
 
 namespace {
 
@@ -340,6 +357,8 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 
 	if (!_specialLayerCache.isNull() && specialLayerOpacity > 0) {
 		p.setOpacity(specialLayerOpacity);
+		p.save();
+		ScaleAppearing(p, specialLayerBox, specialLayerOpacity);
 		auto cacheLeft = specialLayerBox.x() - st::boxRoundShadow.extend.left();
 		auto cacheTop = specialLayerBox.y() - (specialLayerBox.y() > 0 ? st::boxRoundShadow.extend.top() : 0);
 		Ui::DrawPixmapLeft(
@@ -348,6 +367,7 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 			cacheTop,
 			width(),
 			_specialLayerCache);
+		p.restore();
 	}
 	if (!layerBox.isEmpty()) {
 		if (!_specialLayerCache.isNull()) {
@@ -361,12 +381,15 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 	}
 	if (!_layerCache.isNull() && layerOpacity > 0) {
 		p.setOpacity(layerOpacity);
+		p.save();
+		ScaleAppearing(p, layerBox, layerOpacity);
 		const auto &extend = st::boxRoundShadow.extend;
 		Ui::DrawPixmapLeft(
 			p,
 			layerBox.topLeft() - QPoint(extend.left(), extend.top()),
 			width(),
 			_layerCache);
+		p.restore();
 	}
 	if (!_mainMenuCache.isNull() && mainMenuRight > 0) {
 		p.setOpacity(1.);
