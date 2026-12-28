@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/buttons.h"
 
+#include "ayu/ayu_panel_base.h"
 #include "ayu/ayu_ui_settings.h"
 #include "ui/effects/ripple_animation.h"
 #include "ui/effects/cross_animation.h"
@@ -535,7 +536,9 @@ void RoundButton::paintEvent(QPaintEvent *e) {
 	if (_penOverride && !_rippleOverride) {
 		paintRipple(p, rounded.topLeft());
 	}
-	drawRect(_roundRect);
+	if (_brushOverride || !AyuUiSettings::IsPanelBase(_st.textBg)) {
+		drawRect(_roundRect);
+	}
 
 	auto over = isOver();
 	auto down = isDown();

@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/fields/masked_input_field.h"
 
+#include "ayu/ayu_panel_base.h"
 #include "base/qt/qt_common_adapters.h"
 #include "ui/painter.h"
 #include "ui/widgets/popup_menu.h"
@@ -82,7 +83,9 @@ MaskedInputField::MaskedInputField(
 	}, lifetime());
 	updatePalette();
 
-	if (_st.textBg->c.alphaF() >= 1. && !_st.borderRadius) {
+	if (_st.textBg->c.alphaF() >= 1.
+		&& !_st.borderRadius
+		&& !AyuUiSettings::IsPanelBase(_st.textBg)) {
 		setAttribute(Qt::WA_OpaquePaintEvent);
 	}
 
@@ -149,7 +152,9 @@ void MaskedInputField::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
 
 	auto r = rect().intersected(e->rect());
-	p.fillRect(r, _st.textBg);
+	if (!AyuUiSettings::IsPanelBase(_st.textBg)) {
+		p.fillRect(r, _st.textBg);
+	}
 	if (_st.border) {
 		p.fillRect(0, height() - _st.border, width(), _st.border, _st.borderFg->b);
 	}

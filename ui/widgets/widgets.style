@@ -1289,7 +1289,7 @@ defaultPeerListCheckbox: RoundImageCheckbox {
 	check: defaultPeerListCheck;
 }
 
-innerDropdownRadius: 8px;
+innerDropdownRadius: 12px;
 defaultInnerDropdown: InnerDropdown {
 	padding: margins(10px, 10px, 10px, 10px);
 	shadow: roundShadowRadius8px;

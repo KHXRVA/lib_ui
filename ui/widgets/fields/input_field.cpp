@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/fields/input_field.h"
 
+#include "ayu/ayu_panel_base.h"
 #include "base/platform/base_platform_info.h"
 #include "base/qt_signal_producer.h"
 #include "base/qt/qt_common_adapters.h"
@@ -1991,7 +1992,9 @@ InputField::InputField(
 		}
 	}
 
-	if (_st.textBg->c.alphaF() >= 1. && !_st.borderRadius) {
+	if (_st.textBg->c.alphaF() >= 1.
+		&& !_st.borderRadius
+		&& !AyuUiSettings::IsPanelBase(_st.textBg)) {
 		setAttribute(Qt::WA_OpaquePaintEvent);
 	}
 
@@ -2968,7 +2971,8 @@ void InputField::paintFlatSurrounding(
 		QRect clip,
 		float64 errorDegree,
 		float64 focusedDegree) {
-	if (_st.textBg->c.alphaF() > 0.) {
+	if (_st.textBg->c.alphaF() > 0.
+		&& !AyuUiSettings::IsPanelBase(_st.textBg)) {
 		p.fillRect(clip, _st.textBg);
 	}
 	if (_st.border) {

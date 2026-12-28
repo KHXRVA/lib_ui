@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/inner_dropdown.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/widgets/scroll_area.h"
 #include "ui/widgets/shadow.h"
 #include "ui/effects/panel_animation.h"
@@ -127,7 +128,14 @@ void InnerDropdown::paintEvent(QPaintEvent *e) {
 		if (!_cache.isNull()) _cache = QPixmap();
 		const auto inner = rect().marginsRemoved(_st.padding);
 		_boxShadow.paint(p, inner, st::innerDropdownRadius);
-		_roundRect.paint(p, inner);
+		if (!AyuUiSettings::paintPanel(
+				p,
+				this,
+				inner,
+				st::innerDropdownRadius,
+				_st.bg->c)) {
+			_roundRect.paint(p, inner);
+		}
 	}
 }
 
@@ -351,7 +359,15 @@ QImage InnerDropdown::grabForPanelAnimation() {
 	result.fill(Qt::transparent);
 	{
 		QPainter p(&result);
-		_roundRect.paint(p, rect().marginsRemoved(_st.padding));
+		const auto inner = rect().marginsRemoved(_st.padding);
+		if (!AyuUiSettings::paintPanel(
+				p,
+				this,
+				inner,
+				st::innerDropdownRadius,
+				_st.bg->c)) {
+			_roundRect.paint(p, inner);
+		}
 		for (const auto child : children()) {
 			if (const auto widget = qobject_cast<QWidget*>(child)) {
 				RenderWidget(p, widget, widget->pos());
