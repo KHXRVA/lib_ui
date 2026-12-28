@@ -19,6 +19,7 @@ namespace Ui::Menu {
 
 class Menu;
 
+[[nodiscard]] bool TransparentBase(const style::Menu &st);
 [[nodiscard]] QRect ItemBackgroundRect(const style::Menu &st, QSize size);
 void PaintItemBackground(
 	QPainter &p,

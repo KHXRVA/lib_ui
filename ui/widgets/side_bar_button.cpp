@@ -45,7 +45,9 @@ SideBarButton::SideBarButton(
 		title,
 		kMarkupTextOptions,
 		_context);
-	setAttribute(Qt::WA_OpaquePaintEvent);
+	setAttribute(
+		Qt::WA_OpaquePaintEvent,
+		_st.textBg->c.alpha() == 255);
 
 	style::PaletteChanged(
 	) | rpl::on_next([this] {

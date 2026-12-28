@@ -35,13 +35,15 @@ void Menu::init() {
 
 	setMouseTracking(true);
 
-	if (_st.itemBg->c.alpha() == 255) {
+	if (_st.itemBg->c.alpha() == 255 && !TransparentBase(_st)) {
 		setAttribute(Qt::WA_OpaquePaintEvent);
 	}
 
 	paintRequest(
 	) | rpl::on_next([=](const QRect &clip) {
-		QPainter(this).fillRect(clip, _st.itemBg);
+		if (!TransparentBase(_st)) {
+			QPainter(this).fillRect(clip, _st.itemBg);
+		}
 	}, lifetime());
 
 	positionValue(

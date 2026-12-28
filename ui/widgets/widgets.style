@@ -883,8 +883,8 @@ defaultToggle: Toggle {
     duration: 150;
 	border: 2px;
 	shift: -2px;
-	diameter: 14px;
-	width: 14px;
+	diameter: 18px;
+	width: 16px;
 	animPadding: 2px;
 	xsize: 0px;
 	vsize: 0px;

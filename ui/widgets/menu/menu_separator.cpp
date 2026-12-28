@@ -28,7 +28,9 @@ Separator::Separator(
 	) | rpl::on_next([=] {
 		auto p = QPainter(this);
 
-		p.fillRect(0, 0, width(), _height, _bg);
+		if (!TransparentBase(this->st())) {
+			p.fillRect(0, 0, width(), _height, _bg);
+		}
 		p.fillRect(
 			_padding.left(),
 			_padding.top(),

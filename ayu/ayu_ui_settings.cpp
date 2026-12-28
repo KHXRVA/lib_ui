@@ -15,6 +15,8 @@ double wideMultiplier = 1.0;
 bool materialSwitches;
 int avatarCorners = kMaxAvatarCorners;
 bool classicDesign = false;
+bool glass = false;
+int glassOpacity = 100;
 
 void setMonoFont(QString newFont) {
 	monoFont = std::move(newFont);
@@ -62,6 +64,19 @@ void setClassicDesign(bool val) {
 
 bool isClassicDesign() {
 	return classicDesign;
+}
+
+void setGlass(bool enabled, int opacity) {
+	glass = enabled;
+	glassOpacity = opacity;
+}
+
+bool isGlass() {
+	return glass && !classicDesign;
+}
+
+int getGlassOpacity() {
+	return glassOpacity;
 }
 
 }

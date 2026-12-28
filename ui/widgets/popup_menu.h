@@ -230,10 +230,14 @@ private:
 		TriggeredSource source);
 	void showPrepared(TriggeredSource source);
 	void updateRoundingOverlay();
+	void prepareGlass();
+	void paintBase(QPainter &p);
+	void paintEdge(QPainter &p);
 
 	const style::PopupMenu &_st;
 
 	RoundRect _roundRect;
+	QPixmap _glass;
 	BoxShadow _boxShadow;
 	object_ptr<ScrollArea> _scroll;
 	not_null<Menu::Menu*> _menu;

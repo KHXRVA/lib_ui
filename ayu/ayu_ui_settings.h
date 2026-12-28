@@ -27,4 +27,8 @@ int getAvatarCorners();
 void setClassicDesign(bool val);
 bool isClassicDesign();
 
+void setGlass(bool enabled, int opacity);
+bool isGlass();
+int getGlassOpacity();
+
 }

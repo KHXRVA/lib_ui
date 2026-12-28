@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/checkbox.h"
 
+#include "ui/style/style_core_scale.h"
 #include "ui/effects/ripple_animation.h"
 #include "ui/screen_reader_mode.h"
 #include "ui/basic_click_handlers.h"
@@ -21,20 +22,31 @@
 namespace Ui {
 namespace {
 
+constexpr auto kRoundSwitchDuration = 220;
+constexpr auto kRoundSwitchOffOpacity = 0.45;
+
+bool RoundSwitches() {
+	return !AyuUiSettings::isClassicDesign();
+}
+
+bool NewSwitches() {
+	return RoundSwitches() || AyuUiSettings::isMaterialSwitches();
+}
+
 int SwitchShift(not_null<const style::Toggle *> st) {
 	return AyuUiSettings::isMaterialSwitches() ? st->shift : st::defaultToggleShift;
 }
 
 int SwitchDiameter(not_null<const style::Toggle *> st) {
-	return AyuUiSettings::isMaterialSwitches() ? st->diameter : st::defaultToggleDiameter;
+	return NewSwitches() ? st->diameter : st::defaultToggleDiameter;
 }
 
 int SwitchDiameter(not_null<const style::Check *> st) {
-	return AyuUiSettings::isMaterialSwitches() ? st->diameter : st::defaultToggleDiameter;
+	return NewSwitches() ? st->diameter : st::defaultToggleDiameter;
 }
 
 int SwitchDiameter(not_null<const style::Radio *> st) {
-	return AyuUiSettings::isMaterialSwitches() ? st->diameter : st::defaultToggleDiameter;
+	return NewSwitches() ? st->diameter : st::defaultToggleDiameter;
 }
 
 } // namespace
@@ -58,8 +70,12 @@ void AbstractCheckView::setChecked(bool checked, anim::type animated) {
 			[=] { if (_updateCallback) _updateCallback(); },
 			_checked ? 0. : 1.,
 			_checked ? 1. : 0.,
-			AyuUiSettings::isMaterialSwitches() ? _duration : st::defaultToggleDuration,
-			AyuUiSettings::isMaterialSwitches() ? anim::easeOutCubic : anim::linear);
+			(RoundSwitches()
+				? std::max(_duration, kRoundSwitchDuration)
+				: AyuUiSettings::isMaterialSwitches()
+				? _duration
+				: st::defaultToggleDuration),
+			NewSwitches() ? anim::easeOutCubic : anim::linear);
 	}
 	checkedChangedHook(animated);
 	if (changed) {
@@ -105,7 +121,60 @@ void ToggleView::setStyle(const style::Toggle &st) {
 	_st = &st;
 }
 
+void ToggleView::paintRound(QPainter &p, int left, int top, int outerWidth) {
+	PainterHighQualityEnabler hq(p);
+
+	const auto toggled = currentAnimationValue();
+	const auto size = getSize();
+	const auto border = _st->border;
+	const auto diameter = float64(SwitchDiameter(_st));
+	const auto stretch = toggled * (1. - toggled) * diameter;
+	const auto shift = toggled * (_st->width - stretch);
+
+	auto off = _st->untoggledFg->c;
+	off.setAlphaF(off.alphaF() * kRoundSwitchOffOpacity);
+	p.setPen(Qt::NoPen);
+	p.setBrush(anim::color(off, _st->toggledFg->c, toggled));
+	p.drawRoundedRect(
+		style::rtlrect(QRect(QPoint(left, top), size), outerWidth),
+		size.height() / 2.,
+		size.height() / 2.);
+
+	const auto thumb = style::rtlrect(
+		QRectF(
+			left + border + shift,
+			top + border,
+			diameter + stretch,
+			diameter),
+		outerWidth);
+	p.setBrush(QColor(0, 0, 0, 40));
+	p.drawRoundedRect(
+		thumb.translated(0., style::ConvertScale(1)),
+		diameter / 2.,
+		diameter / 2.);
+	p.setBrush(st::windowFgActive);
+	p.drawRoundedRect(thumb, diameter / 2., diameter / 2.);
+
+	const auto sign = anim::color(_st->untoggledFg, _st->toggledFg, toggled);
+	if (_locked) {
+		_st->lockIcon.paintInCenter(p, thumb.toRect(), sign);
+	} else if (_st->xsize > 0) {
+		p.setPen(Qt::NoPen);
+		paintXV(
+			p,
+			left + border + int(base::SafeRound(shift)),
+			top + border,
+			outerWidth,
+			toggled,
+			sign);
+	}
+}
+
 void ToggleView::paint(QPainter &p, int left, int top, int outerWidth) {
+	if (RoundSwitches()) {
+		paintRound(p, left, top, outerWidth);
+		return;
+	}
 	left += _st->border;
 	top += _st->border;
 
@@ -277,7 +346,10 @@ void CheckView::paint(QPainter &p, int left, int top, int outerWidth) {
 
 	{
 		PainterHighQualityEnabler hq(p);
-		p.drawRoundedRect(style::rtlrect(QRectF(left, top, _st->diameter, _st->diameter).marginsRemoved(QMarginsF(_st->thickness / 2., _st->thickness / 2., _st->thickness / 2., _st->thickness / 2.)), outerWidth), st::roundRadiusSmall - (_st->thickness / 2.), st::roundRadiusSmall - (_st->thickness / 2.));
+		const auto radius = (RoundSwitches()
+			? (_st->diameter * 0.32)
+			: float64(st::roundRadiusSmall)) - (_st->thickness / 2.);
+		p.drawRoundedRect(style::rtlrect(QRectF(left, top, _st->diameter, _st->diameter).marginsRemoved(QMarginsF(_st->thickness / 2., _st->thickness / 2., _st->thickness / 2., _st->thickness / 2.)), outerWidth), radius, radius);
 	}
 
 	if (toggled > 0) {
@@ -436,6 +508,30 @@ void RadioView::paint(QPainter &p, int left, int top, int outerWidth) {
 	pen.setWidth(_st->thickness);
 	p.setPen(pen);
 	p.setBrush(_st->bg);
+	if (RoundSwitches()) {
+		const auto outer = (_st->outerSkip / 10.) + (_st->thickness / 2.);
+		const auto circle = QRectF(
+			left,
+			top,
+			_st->diameter,
+			_st->diameter).marginsRemoved({ outer, outer, outer, outer });
+		auto fill = pen.color();
+		fill.setAlphaF(fill.alphaF() * toggled);
+		p.setBrush(fill);
+		p.drawEllipse(style::rtlrect(circle, outerWidth));
+		if (toggled > 0.) {
+			const auto dot = _st->diameter * 0.18 * toggled;
+			p.setPen(Qt::NoPen);
+			p.setBrush(st::windowFgActive);
+			p.drawEllipse(
+				style::rtlrect(
+					QRectF(
+						circle.center() - QPointF(dot, dot),
+						QSizeF(2 * dot, 2 * dot)),
+					outerWidth));
+		}
+		return;
+	}
 	//int32 skip = qCeil(_st->thickness / 2.);
 	//p.drawEllipse(_checkRect.marginsRemoved(QMargins(skip, skip, skip, skip)));
 	const auto skip = (_st->outerSkip / 10.) + (_st->thickness / 2);

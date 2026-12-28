@@ -18,6 +18,11 @@
 
 namespace Ui::Menu {
 
+bool TransparentBase(const style::Menu &st) {
+	return !AyuUiSettings::isClassicDesign()
+		&& (st.itemBg.get() == st::windowBg.get());
+}
+
 QRect ItemBackgroundRect(const style::Menu &st, QSize size) {
 	return QRect(QPoint(), size).marginsRemoved(
 		{ st.itemBgMargin, 0, st.itemBgMargin, 0 });
@@ -36,14 +41,21 @@ void PaintItemBackground(
 		p.fillRect(full, selected ? st.itemBgOver : st.itemBg);
 		return;
 	}
-	p.fillRect(full, st.itemBg);
+	const auto transparent = TransparentBase(st);
+	if (!transparent) {
+		p.fillRect(full, st.itemBg);
+	}
 	if (selected) {
 		const auto pen = p.pen();
 		const auto brush = p.brush();
 		{
 			auto hq = PainterHighQualityEnabler(p);
 			p.setPen(Qt::NoPen);
-			p.setBrush(st.itemBgOver);
+			auto over = st.itemBgOver->c;
+			if (transparent) {
+				over.setAlphaF(over.alphaF() * 0.8);
+			}
+			p.setBrush(over);
 			p.drawRoundedRect(
 				ItemBackgroundRect(st, size),
 				st.itemRadius,

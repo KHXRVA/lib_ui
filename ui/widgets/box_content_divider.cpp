@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/box_content_divider.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "styles/style_layers.h"
 #include "styles/style_widgets.h"
 #include "styles/palette.h"
@@ -29,6 +30,20 @@ BoxContentDivider::BoxContentDivider(
 void BoxContentDivider::paintEvent(QPaintEvent *e) {
 	QPainter p(this);
 
+	if (!AyuUiSettings::isClassicDesign()
+		&& _st.bg.get() == st::boxDividerBg.get()) {
+		const auto line = st::lineWidth;
+		const auto skip = st::boxRowPadding.left();
+		p.fillRect(
+			skip,
+			((height() > 2 * st::boxDividerHeight)
+				? (height() - line)
+				: (height() / 2)),
+			width() - 2 * skip,
+			line,
+			st::windowBgOver);
+		return;
+	}
 	p.fillRect(e->rect(), _st.bg);
 	if (_parts & RectPart::Top) {
 		paintTop(p);

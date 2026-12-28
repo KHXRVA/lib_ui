@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/popup_menu.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "base/platform/base_platform_info.h"
 #include "base/invoke_queued.h"
 #include "base/weak_qptr.h"
@@ -36,6 +37,9 @@
 namespace Ui {
 namespace {
 
+constexpr auto kGlassDownscale = 6;
+constexpr auto kGlassBlurPasses = 2;
+constexpr auto kGlassMinOpacity = 0.72;
 constexpr auto kSubmenuAimDelay = crl::time(300);
 
 [[nodiscard]] bool PointInTriangle(
@@ -326,6 +330,7 @@ void PopupMenu::updateRoundingOverlay() {
 		if (!_grabbingForPanelAnimation) {
 			p.setCompositionMode(QPainter::CompositionMode_SourceOver);
 			_boxShadow.paint(p, _inner, _st.radius);
+			paintEdge(p);
 		}
 	}, _roundingOverlay->lifetime());
 
@@ -477,7 +482,98 @@ void PopupMenu::paintEvent(QPaintEvent *e) {
 	}
 }
 
+void PopupMenu::prepareGlass() {
+	_glass = QPixmap();
+	if (!_useTransparency
+		|| !AyuUiSettings::isGlass()
+		|| !Menu::TransparentBase(_st.menu)
+		|| _inner.isEmpty()) {
+		return;
+	}
+	const auto isPopup = [](not_null<QWidget*> widget) {
+		return (widget->windowFlags() & Qt::WindowType_Mask) == Qt::Popup;
+	};
+	auto source = parentWidget() ? parentWidget()->window() : nullptr;
+	while (source && isPopup(source) && source->parentWidget()) {
+		source = source->parentWidget()->window();
+	}
+	if (!source || isPopup(source) || !source->isVisible()) {
+		return;
+	}
+	const auto local = QRect(
+		source->mapFromGlobal(pos() + _inner.topLeft()),
+		_inner.size());
+	const auto part = local.intersected(source->rect());
+	if (part.isEmpty()) {
+		return;
+	}
+	const auto ratio = style::DevicePixelRatio();
+	auto image = QImage(
+		local.size() * ratio,
+		QImage::Format_ARGB32_Premultiplied);
+	image.setDevicePixelRatio(ratio);
+	image.fill(_st.menu.itemBg->c);
+	{
+		auto p = QPainter(&image);
+		RenderWidget(
+			p,
+			source,
+			part.topLeft() - local.topLeft(),
+			QRegion(part));
+	}
+	image.setDevicePixelRatio(1.);
+	const auto full = image.size();
+	image = image.scaled(
+		std::max(full.width() / kGlassDownscale, 1),
+		std::max(full.height() / kGlassDownscale, 1),
+		Qt::IgnoreAspectRatio,
+		Qt::SmoothTransformation);
+	for (auto i = 0; i != kGlassBlurPasses; ++i) {
+		image = Images::Blur(std::move(image), true);
+	}
+	_glass = QPixmap::fromImage(image.scaled(
+		full,
+		Qt::IgnoreAspectRatio,
+		Qt::SmoothTransformation));
+	_glass.setDevicePixelRatio(ratio);
+}
+
+void PopupMenu::paintBase(QPainter &p) {
+	if (!Menu::TransparentBase(_st.menu)) {
+		return;
+	}
+	auto color = _st.menu.itemBg->c;
+	if (!_glass.isNull()) {
+		p.drawPixmap(_inner, _glass);
+		color.setAlphaF(std::max(
+			AyuUiSettings::getGlassOpacity() / 100.,
+			kGlassMinOpacity));
+	}
+	p.fillRect(_inner, color);
+}
+
+void PopupMenu::paintEdge(QPainter &p) {
+	if (!Menu::TransparentBase(_st.menu)) {
+		return;
+	}
+	const auto light = (_st.menu.itemBg->c.lightness() >= 128);
+	auto edge = QLinearGradient(_inner.topLeft(), _inner.bottomLeft());
+	edge.setColorAt(
+		0.,
+		light ? QColor(0, 0, 0, 24) : QColor(255, 255, 255, 46));
+	edge.setColorAt(
+		1.,
+		light ? QColor(0, 0, 0, 24) : QColor(255, 255, 255, 14));
+	p.setPen(QPen(QBrush(edge), 1.));
+	p.setBrush(Qt::NoBrush);
+	p.drawRoundedRect(
+		QRectF(_inner).adjusted(0.5, 0.5, -0.5, -0.5),
+		_st.radius - 0.5,
+		_st.radius - 0.5);
+}
+
 void PopupMenu::paintBg(QPainter &p) {
+	paintBase(p);
 	if (!_useTransparency) {
 		p.fillRect(0, 0, width() - _padding.right(), _padding.top(), _st.shadowFallback);
 		p.fillRect(width() - _padding.right(), 0, _padding.right(), height() - _padding.bottom(), _st.shadowFallback);
@@ -965,6 +1061,7 @@ void PopupMenu::refreshAnimationCache() {
 
 void PopupMenu::prepareShowAnimation() {
 	auto opacityAnimation = base::take(_a_opacity);
+	prepareGlass();
 	showChildren();
 	auto cache = grabForPanelAnimation();
 	_a_opacity = base::take(opacityAnimation);
@@ -1041,7 +1138,11 @@ QImage PopupMenu::grabForPanelAnimation() {
 	{
 		QPainter p(&result);
 		_grabbingForPanelAnimation = true;
-		p.fillRect(_inner, _st.menu.itemBg);
+		if (Menu::TransparentBase(_st.menu)) {
+			paintBase(p);
+		} else {
+			p.fillRect(_inner, _st.menu.itemBg);
+		}
 		for (const auto child : children()) {
 			if (const auto widget = qobject_cast<QWidget*>(child)) {
 				// Submenus are windows of their own, they are not a part
@@ -1348,6 +1449,9 @@ void PopupMenu::setupMenuWidget() {
 
 	paddingWrap->paintRequest(
 	) | rpl::on_next([=](QRect clip) {
+		if (Menu::TransparentBase(_st.menu)) {
+			return;
+		}
 		const auto top = clip.intersected(
 			QRect(0, 0, paddingWrap->width(), _st.scrollPadding.top()));
 		const auto bottom = clip.intersected(QRect(
@@ -1558,7 +1662,9 @@ void PopupMenu::swapStashed(SwitchDirection direction) {
 			return;
 		}
 		auto p = QPainter(raw->overlay.data());
-		p.fillRect(raw->overlay->rect(), _st.menu.itemBg);
+		if (!Menu::TransparentBase(_st.menu)) {
+			p.fillRect(raw->overlay->rect(), _st.menu.itemBg);
+		}
 
 		const auto progress = raw->animation.value(1.);
 		const auto dir = (raw->direction == SwitchDirection::LeftToRight)
