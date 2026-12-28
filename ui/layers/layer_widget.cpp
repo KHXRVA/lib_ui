@@ -280,6 +280,7 @@ void LayerStackWidget::BackgroundWidget::paintEvent(QPaintEvent *e) {
 		}
 	}
 	auto bgOpacity = _a_shown.value(isShown() ? 1. : 0.);
+	AyuUiSettings::shadeLayer(this, bgOpacity);
 	auto specialLayerOpacity = _a_specialLayerShown.value(_specialLayerShown ? 1. : 0.);
 	auto layerOpacity = _a_layerShown.value(_layerShown ? 1. : 0.);
 	if (bgOpacity == 0.) {

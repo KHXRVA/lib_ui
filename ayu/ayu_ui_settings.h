@@ -56,4 +56,7 @@ bool paintPanel(
 void setLayerCapture(std::function<void(QWidget*)> capture);
 void captureLayer(QWidget *widget);
 
+void setLayerShade(std::function<void(QWidget*, double)> shade);
+void shadeLayer(QWidget *widget, double opacity);
+
 }

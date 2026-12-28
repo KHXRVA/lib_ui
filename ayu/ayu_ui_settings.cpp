@@ -19,6 +19,7 @@ bool glass = false;
 int glassOpacity = 100;
 PanelPainter panelPainter;
 std::function<void(QWidget*)> layerCapture;
+std::function<void(QWidget*, double)> layerShade;
 
 void setMonoFont(QString newFont) {
 	monoFont = std::move(newFont);
@@ -101,6 +102,16 @@ void setLayerCapture(std::function<void(QWidget*)> capture) {
 void captureLayer(QWidget *widget) {
 	if (layerCapture) {
 		layerCapture(widget);
+	}
+}
+
+void setLayerShade(std::function<void(QWidget*, double)> shade) {
+	layerShade = std::move(shade);
+}
+
+void shadeLayer(QWidget *widget, double opacity) {
+	if (layerShade) {
+		layerShade(widget, opacity);
 	}
 }
 

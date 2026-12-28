@@ -50,6 +50,8 @@ namespace Ui {
 namespace {
 
 constexpr auto kInstantReplaceRandomId = QTextFormat::UserProperty;
+constexpr auto kFilterOpacity = 0.35;
+constexpr auto kFilterOpacityActive = 0.6;
 constexpr auto kInstantReplaceWhatId = QTextFormat::UserProperty + 1;
 constexpr auto kInstantReplaceWithId = QTextFormat::UserProperty + 2;
 constexpr auto kReplaceTagId = QTextFormat::UserProperty + 3;
@@ -2958,12 +2960,20 @@ void InputField::paintRoundSurrounding(
 	p.setBrush(anim::brush(_st.textBg, _st.textBgActive, focusedDegree));
 
 	PainterHighQualityEnabler hq(p);
+	const auto wasOpacity = p.opacity();
+	if (!AyuUiSettings::isClassicDesign()
+		&& _st.textBg.get() == st::filterInputInactiveBg.get()) {
+		p.setPen(Qt::NoPen);
+		p.setOpacity(wasOpacity * (kFilterOpacity
+			+ (kFilterOpacityActive - kFilterOpacity) * focusedDegree));
+	}
 	const auto radius = _st.borderRadius - borderHalf;
 	p.drawRoundedRect(
 		QRectF(0, 0, width(), height()).marginsRemoved(
 			QMarginsF(borderHalf, borderHalf, borderHalf, borderHalf)),
 		radius,
 		radius);
+	p.setOpacity(wasOpacity);
 }
 
 void InputField::paintFlatSurrounding(
