@@ -13,6 +13,7 @@
 #include "ui/effects/ripple_animation.h"
 #include "ui/painter.h"
 #include "styles/style_widgets.h"
+#include "styles/palette.h"
 
 #include <QtGui/QtEvents>
 

@@ -25,10 +25,10 @@ Separator::Separator(
 	setEnabled(false);
 	fitToMenuWidth();
 	paintRequest(
-	) | rpl::on_next([=] {
+	) | rpl::on_next([=, transparent = TransparentBase(st)] {
 		auto p = QPainter(this);
 
-		if (!TransparentBase(this->st())) {
+		if (!transparent) {
 			p.fillRect(0, 0, width(), _height, _bg);
 		}
 		p.fillRect(
