@@ -6,12 +6,14 @@
 //
 #include "ui/wrap/vertical_blocks.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "base/invoke_queued.h"
 #include "ui/widgets/labels.h"
 #include "ui/wrap/slide_wrap.h"
 #include "ui/wrap/vertical_layout.h"
 #include "ui/ui_utility.h"
 #include "styles/style_widgets.h"
+#include "styles/palette.h"
 
 #include <QtCore/QPointer>
 #include <QtGui/QPainter>
@@ -113,6 +115,10 @@ int Divider::resizeGetHeight(int newWidth) {
 }
 
 void Divider::paintEvent(QPaintEvent *e) {
+	if (!AyuUiSettings::isClassicDesign()
+		&& _st.bg.get() == st::boxDividerBg.get()) {
+		return;
+	}
 	auto p = QPainter(this);
 
 	const auto top = topSkip();

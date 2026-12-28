@@ -330,7 +330,6 @@ void PopupMenu::updateRoundingOverlay() {
 		if (!_grabbingForPanelAnimation) {
 			p.setCompositionMode(QPainter::CompositionMode_SourceOver);
 			_boxShadow.paint(p, _inner, _st.radius);
-			paintEdge(p);
 		}
 	}, _roundingOverlay->lifetime());
 
@@ -550,26 +549,6 @@ void PopupMenu::paintBase(QPainter &p) {
 			kGlassMinOpacity));
 	}
 	p.fillRect(_inner, color);
-}
-
-void PopupMenu::paintEdge(QPainter &p) {
-	if (!Menu::TransparentBase(_st.menu)) {
-		return;
-	}
-	const auto light = (_st.menu.itemBg->c.lightness() >= 128);
-	auto edge = QLinearGradient(_inner.topLeft(), _inner.bottomLeft());
-	edge.setColorAt(
-		0.,
-		light ? QColor(0, 0, 0, 24) : QColor(255, 255, 255, 46));
-	edge.setColorAt(
-		1.,
-		light ? QColor(0, 0, 0, 24) : QColor(255, 255, 255, 14));
-	p.setPen(QPen(QBrush(edge), 1.));
-	p.setBrush(Qt::NoBrush);
-	p.drawRoundedRect(
-		QRectF(_inner).adjusted(0.5, 0.5, -0.5, -0.5),
-		_st.radius - 0.5,
-		_st.radius - 0.5);
 }
 
 void PopupMenu::paintBg(QPainter &p) {

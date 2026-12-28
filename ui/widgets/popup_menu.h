@@ -232,7 +232,6 @@ private:
 	void updateRoundingOverlay();
 	void prepareGlass();
 	void paintBase(QPainter &p);
-	void paintEdge(QPainter &p);
 
 	const style::PopupMenu &_st;
 

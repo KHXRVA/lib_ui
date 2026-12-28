@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/menu/menu_separator.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "styles/style_widgets.h"
 
 #include <QtGui/QPainter>
@@ -30,6 +31,9 @@ Separator::Separator(
 
 		if (!transparent) {
 			p.fillRect(0, 0, width(), _height, _bg);
+		}
+		if (!AyuUiSettings::isClassicDesign()) {
+			return;
 		}
 		p.fillRect(
 			_padding.left(),

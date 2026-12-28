@@ -6,6 +6,7 @@
 //
 #include "ui/widgets/shadow.h"
 
+#include "ayu/ayu_ui_settings.h"
 #include "ui/image/image_prepare.h"
 #include "ui/painter.h"
 #include "ui/ui_utility.h"
@@ -137,6 +138,10 @@ PlainShadow::PlainShadow(QWidget *parent, style::color color)
 }
 
 void PlainShadow::paintEvent(QPaintEvent *e) {
+	if (!AyuUiSettings::isClassicDesign()
+		&& _color.get() == st::shadowFg.get()) {
+		return;
+	}
 	QPainter(this).fillRect(e->rect(), _color);
 }
 
