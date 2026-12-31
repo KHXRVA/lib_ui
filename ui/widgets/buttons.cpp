@@ -931,7 +931,9 @@ SettingsButton *SettingsButton::toggleOn(
 	_toggle = std::make_unique<Ui::ToggleView>(
 		isOver() ? _st.toggleOver : _st.toggle,
 		false,
-		[this] { rtlupdate(toggleRect()); });
+		[this] {
+			rtlupdate(toggleRect().marginsAdded(_toggle->paintMargins()));
+		});
 	if (!ignoreClick) {
 		addClickHandler([this] {
 			_toggle->setChecked(!_toggle->checked(), anim::type::normal);
@@ -1137,6 +1139,7 @@ void SettingsButton::onStateChanged(
 	}
 	if (_toggle) {
 		_toggle->setStyle(isOver() ? _st.toggleOver : _st.toggle);
+		_toggle->setPressed(isDown() && !nowDisabled);
 	}
 	if (nowDisabled != wasDisabled) {
 		setPointerCursor(!isDisabled());
