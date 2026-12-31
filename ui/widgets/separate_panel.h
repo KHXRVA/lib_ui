@@ -63,6 +63,12 @@ struct TitleBadgeDescriptor {
 	Fn<void(QPainter &p, QSize size)> paint;
 };
 
+struct SeparatePanelBackdrop {
+	QPixmap image;
+	Fn<bool(const QColor&)> suits;
+	int radius = 0;
+};
+
 struct ContrastColors {
 	QColor text;
 	QColor control;
@@ -128,6 +134,8 @@ public:
 	void overrideBodyColor(std::optional<QColor> color);
 	void overrideBottomBarColor(std::optional<QColor> color);
 	void setBottomBarHeight(int height);
+	void setBackdrop(SeparatePanelBackdrop backdrop);
+	[[nodiscard]] bool backdropShown() const;
 	[[nodiscard]] style::palette *titleOverridePalette() const;
 
 	base::weak_ptr<Toast::Instance> showToast(Toast::Config &&config);
@@ -179,6 +187,7 @@ private:
 	void updateTitleGeometry(int newWidth) const;
 	void paintShadowBorder(QPainter &p) const;
 	void paintOpaqueBorder(QPainter &p) const;
+	void paintBackdrop(QPainter &p) const;
 	void paintBodyBg(QPainter &p, int radius = 0) const;
 
 	void toggleOpacityAnimation(bool visible);
@@ -262,6 +271,7 @@ private:
 	std::optional<QColor> _bottomBarOverrideColor;
 	QPixmap _bottomBarOverrideBorderParts;
 	int _bottomBarHeight = 0;
+	SeparatePanelBackdrop _backdrop;
 
 	Fn<bool(int zorder)> _animationsPaused;
 

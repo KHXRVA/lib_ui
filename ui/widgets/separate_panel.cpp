@@ -34,6 +34,7 @@
 #include "styles/style_layers.h"
 #include "styles/palette.h"
 
+#include <QtGui/QPainterPath>
 #include <QtGui/QWindow>
 #include <QtGui/QScreen>
 #include <QtWidgets/QApplication>
@@ -48,6 +49,8 @@ void OverlayWidgetCache(QPainter &p, Ui::RpWidget *widget) {
 		widget->hide();
 	}
 }
+
+constexpr auto kBackdropTintOpacity = 0.8;
 
 [[nodiscard]] QRect ClampToAvailable(QRect geometry, const QRect &available) {
 	if (available.isNull()) {
@@ -687,6 +690,20 @@ void SeparatePanel::overrideBottomBarColor(std::optional<QColor> color) {
 	update();
 }
 
+void SeparatePanel::setBackdrop(SeparatePanelBackdrop backdrop) {
+	if (_backdrop.image.isNull() && backdrop.image.isNull()) {
+		return;
+	}
+	_backdrop = std::move(backdrop);
+	update();
+}
+
+bool SeparatePanel::backdropShown() const {
+	return !_backdrop.image.isNull()
+		&& _useTransparency
+		&& !_fullscreen.current();
+}
+
 void SeparatePanel::setBottomBarHeight(int height) {
 	Expects(!height || height >= st::callRadius);
 
@@ -831,7 +848,14 @@ void SeparatePanel::setMenuAllowed(
 			| (_title ? _title->geometry() : QRect())
 			| (_titleBadge ? _titleBadge->geometry() : QRect());
 		auto p = QPainter(&_animationCache);
-		p.fillRect(rect, computeBgColors().title);
+		if (backdropShown()) {
+			p.save();
+			p.setClipRect(rect);
+			paintBackdrop(p);
+			p.restore();
+		} else {
+			p.fillRect(rect, computeBgColors().title);
+		}
 		OverlayWidgetCache(p, _title);
 		OverlayWidgetCache(p, _titleBadge);
 		OverlayWidgetCache(p, _menuToggle);
@@ -1510,7 +1534,9 @@ void SeparatePanel::paintEvent(QPaintEvent *e) {
 			return;
 		}
 	}
-	if (_useTransparency && !_fullscreen.current()) {
+	if (backdropShown()) {
+		paintBackdrop(p);
+	} else if (_useTransparency && !_fullscreen.current()) {
 		paintShadowBorder(p);
 	} else {
 		paintOpaqueBorder(p);
@@ -1657,6 +1683,49 @@ void SeparatePanel::paintBodyBg(QPainter &p, int radius) const {
 		fillBody(one, two, bg.bg);
 		fillBody(two, height() - padding.bottom() - radius, bg.footer);
 	}
+}
+
+void SeparatePanel::paintBackdrop(QPainter &p) const {
+	const auto inner = rect().marginsRemoved(_padding);
+	if (inner.isEmpty()) {
+		return;
+	}
+	const auto radius = _backdrop.radius;
+	const auto &image = _backdrop.image;
+	BoxShadow(st::popupMenuShadow).paint(p, inner, radius);
+
+	const auto scale = std::max(
+		inner.width() / float64(image.width()),
+		inner.height() / float64(image.height()));
+	auto brush = QBrush(image);
+	brush.setTransform(QTransform::fromTranslate(
+		inner.x(),
+		inner.y()).scale(scale, scale));
+
+	auto rounded = QPainterPath();
+	rounded.addRoundedRect(inner, radius, radius);
+	auto hq = PainterHighQualityEnabler(p);
+	const auto fill = [&](int from, int till, QColor color) {
+		if (till <= from) {
+			return;
+		}
+		auto part = QPainterPath();
+		part.addRect(inner.x(), from, inner.width(), till - from);
+		part = part.intersected(rounded);
+		if (!_backdrop.suits || _backdrop.suits(color)) {
+			p.fillPath(part, brush);
+			color.setAlphaF(kBackdropTintOpacity);
+		}
+		p.fillPath(part, color);
+	};
+	const auto bg = computeBgColors();
+	const auto top = inner.y() + std::min(_titleHeight, inner.height());
+	const auto bottom = std::max(
+		inner.y() + inner.height() - _bottomBarHeight,
+		top);
+	fill(inner.y(), top, bg.title);
+	fill(top, bottom, bg.bg);
+	fill(bottom, inner.y() + inner.height(), bg.footer);
 }
 
 void SeparatePanel::paintOpaqueBorder(QPainter &p) const {
